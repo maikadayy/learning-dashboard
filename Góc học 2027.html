@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Góc học 2027</title>
+<meta name="claude:search" content="Bảng theo dõi việc học tiếng Anh, tiếng Thái và tâm lý học. Bấm nút để ghi buổi học, đánh dấu bài đã xong, xem chuỗi ngày, giờ học theo tuần và điểm số. Learning dashboard, study tracker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#faf9fd;--card:#fff;--ink:#2d2a4a;--mute:#76738f;--line:#e8e5f2;--en:#d9644a;--enS:#fdede8;--th:#17877d;--thS:#e3f5f2;--ps:#7360c9;--psS:#efecfb;--sun:#fff3dc}
+@media(prefers-color-scheme:dark){:root{--bg:#17151f;--card:#211f2c;--ink:#efedf8;--mute:#a5a2bb;--line:#35324a;--en:#f08a70;--enS:#3a2623;--th:#4cc2b5;--thS:#1c332f;--ps:#a896f0;--psS:#2b2644;--sun:#3a301c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Lexend,system-ui,sans-serif;padding:20px 14px 40px}
+main{max-width:980px;margin:auto}h1{margin:0;font-size:28px}h2{font-size:17px;margin:28px 0 10px}
+.mute{color:var(--mute);font-size:13px}.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.stats div{background:var(--card);border-radius:16px;padding:10px;text-align:center;border:1px solid var(--line)}.stats b{display:block;font-size:24px}.stats div:first-child{background:var(--sun)}
+button,input,select{font:inherit;color:inherit;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:8px 12px;max-width:100%}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.row button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{background:var(--ink);color:var(--bg);font-weight:600;padding:11px 24px}
+.en{--c:var(--en);--s:var(--enS)}.th{--c:var(--th);--s:var(--thS)}.ps{--c:var(--ps);--s:var(--psS)}
+.sub{border-top:6px solid var(--c)}.sub h3{margin:0;color:var(--c)}
+.bar{height:9px;background:var(--s);border-radius:9px;overflow:hidden;margin:2px 0 8px}.bar i{display:block;height:100%;background:var(--c)}
+.next{background:var(--s);border-radius:14px;padding:12px;margin:10px 0;min-height:118px}
+.next button{background:var(--c);border-color:var(--c);color:var(--card);font-weight:600;margin-top:8px}
+details summary{cursor:pointer;color:var(--c);font-size:13px}ul{list-style:none;padding:0;margin:8px 0;max-height:240px;overflow:auto;font-size:13px}
+li label{display:flex;gap:8px;padding:3px 0}li.done span{text-decoration:line-through;color:var(--mute)}
+.goal{width:72px;padding:3px 8px}
+.chart{display:flex;align-items:flex-end;gap:8px;height:150px}.col{flex:1;min-width:0;text-align:center;font-size:11px;color:var(--mute)}.stack{height:120px;display:flex;flex-direction:column-reverse}.stack i{display:block;background:var(--c)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.num{width:120px}#msg{min-height:22px;font-weight:600;font-size:13px;margin-top:8px}
+</style></head><body><main>
+<h1>Góc học 2027</h1><div class="mute" id="today"></div>
+<div class="stats"><div><b id="streak">–</b><span class="mute">ngày liên tục</span></div><div><b id="week">–</b><span class="mute">giờ tuần này</span></div><div><b id="total">–</b><span class="mute">tổng giờ</span></div></div>
+<section class="card"><b>Ghi buổi học</b>
+<div class="row" id="subs"></div><div class="row" id="mins"></div>
+<div class="row"><input class="num" id="custom" type="number" min="1" max="600" placeholder="Phút khác" aria-label="Phút khác"><input class="num" id="words" type="number" min="0" max="500" placeholder="Từ mới" aria-label="Từ mới"><input id="note" maxlength="200" placeholder="Học gì? (không bắt buộc)" aria-label="Học gì"></div>
+<div class="row"><button class="go w" id="save">Ghi lại</button></div><div id="msg" role="status">Đang tải dữ liệu…</div></section>
+<h2>Bước tiếp theo</h2><div class="grid" id="cards"></div>
+<h2>Giờ học 8 tuần</h2><div class="card"><div class="chart" id="chart"></div></div>
+<h2>Điểm</h2><div class="card">
+<div class="row" style="margin-top:0"><select id="kind" aria-label="Loại điểm"></select><input class="num" id="score" type="number" step="0.5" min="0" placeholder="Điểm" aria-label="Điểm"><button class="w" id="addScore">Lưu điểm</button></div>
+<table><thead><tr><th>Chỉ số</th><th>Gần nhất</th><th>So với lần đầu</th><th></th></tr></thead><tbody id="scores"></tbody></table></div>
+<h2>Buổi học gần đây</h2><div class="card"><table><tbody id="logs"></tbody></table></div>
+</main>
+<script>
+const BASE=[{"id": "en-0", "s": "en", "st": "Đo band", "t": "Làm 1 đề Listening, tính band", "o": 0}, {"id": "en-1", "s": "en", "st": "Đo band", "t": "Làm 1 đề Reading, tính band", "o": 1}, {"id": "en-2", "s": "en", "st": "Đo band", "t": "Viết Task 1 + 2 có bấm giờ, nhờ chấm", "o": 2}, {"id": "en-3", "s": "en", "st": "Đo band", "t": "Thu âm Speaking Part 1-3, chấm thử", "o": 3}, {"id": "en-4", "s": "en", "st": "Đọc", "t": "3 bài đọc/tuần: ý chính + 10 từ mới", "o": 4}, {"id": "en-5", "s": "en", "st": "Đọc", "t": "Luyện True/False/Not Given, Matching headings", "o": 5}, {"id": "en-6", "s": "en", "st": "Nói", "t": "Shadowing 10 phút x 5 ngày", "o": 6}, {"id": "en-7", "s": "en", "st": "Nói", "t": "Trả lời 5 câu Part 1 không chuẩn bị", "o": 7}, {"id": "en-8", "s": "en", "st": "Nói", "t": "Nói 2 phút theo 3 đề Part 2", "o": 8}, {"id": "en-9", "s": "en", "st": "Viết", "t": "3 đoạn: luận điểm - giải thích - ví dụ", "o": 9}, {"id": "en-10", "s": "en", "st": "Viết", "t": "Viết lại bài Task 2 đầu tiên sau khi sửa", "o": 10}, {"id": "en-11", "s": "en", "st": "Đo lại", "t": "Làm lại 4 kỹ năng, so với lần đầu", "o": 11}, {"id": "th-0", "s": "th", "st": "Tuần 1", "t": "Bài 1 · Chào hỏi làm quen", "o": 0}, {"id": "th-1", "s": "th", "st": "Tuần 1", "t": "Bài 2 · Nơi ở sinh sống", "o": 1}, {"id": "th-2", "s": "th", "st": "Tuần 1", "t": "Bài 3 · Ngôn ngữ", "o": 2}, {"id": "th-3", "s": "th", "st": "Tuần 2", "t": "Bài 4 · Số đếm", "o": 3}, {"id": "th-4", "s": "th", "st": "Tuần 2", "t": "Bài 5 · Gia đình", "o": 4}, {"id": "th-5", "s": "th", "st": "Tuần 2", "t": "Bài 6 · Nghề nghiệp", "o": 5}, {"id": "th-6", "s": "th", "st": "Tuần 3", "t": "Bài 7 · Hoạt động hằng ngày", "o": 6}, {"id": "th-7", "s": "th", "st": "Tuần 3", "t": "Bài 8 · Thời gian", "o": 7}, {"id": "th-8", "s": "th", "st": "Tuần 3", "t": "Bài 9 · Thứ trong tuần", "o": 8}, {"id": "th-9", "s": "th", "st": "Tuần 4", "t": "Bài 10 · Tháng và năm", "o": 9}, {"id": "th-10", "s": "th", "st": "Tuần 4", "t": "Bài 11 · Luyện tập A1.1", "o": 10}, {"id": "th-11", "s": "th", "st": "Tuần 5", "t": "Bài 12 · Sở thích", "o": 11}, {"id": "th-12", "s": "th", "st": "Tuần 5", "t": "Bài 13 · Tần suất", "o": 12}, {"id": "th-13", "s": "th", "st": "Tuần 5", "t": "Bài 14 · Di chuyển đi lại", "o": 13}, {"id": "th-14", "s": "th", "st": "Tuần 6", "t": "Bài 15 · Địa điểm và vị trí", "o": 14}, {"id": "th-15", "s": "th", "st": "Tuần 6", "t": "Bài 16 · Cách chỉ đường", "o": 15}, {"id": "th-16", "s": "th", "st": "Tuần 6", "t": "Bài 17 · Đi mua sắm", "o": 16}, {"id": "th-17", "s": "th", "st": "Tuần 7", "t": "Bài 18 · Đặc điểm và màu sắc", "o": 17}, {"id": "th-18", "s": "th", "st": "Tuần 7", "t": "Bài 19 · Hương vị món ăn", "o": 18}, {"id": "th-19", "s": "th", "st": "Tuần 7", "t": "Bài 20 · Việc gọi món", "o": 19}, {"id": "th-20", "s": "th", "st": "Tuần 8", "t": "Luyện tập A1.2 · Phần 1: trả lời nhanh (10 cụm)", "o": 20}, {"id": "th-21", "s": "th", "st": "Tuần 8", "t": "Luyện tập A1.2 · Phần 2: kể chuyện (5 tình huống)", "o": 21}, {"id": "th-22", "s": "th", "st": "Tuần 8", "t": "Luyện tập A1.2 · Phần 3: role-play (5 bài)", "o": 22}, {"id": "th-23", "s": "th", "st": "Tuần 8", "t": "Bài 21-22 · Luyện tập và kiểm tra cuối khoá", "o": 23}, {"id": "ps-0", "s": "ps", "st": "Làm quen 1", "t": "Tâm lý học là gì: Xem Crash Course Psychology tập 1, ghi 3 điều thấy thú vị", "o": 0}, {"id": "ps-1", "s": "ps", "st": "Làm quen 2", "t": "Não bộ: Xem 1 video về não bộ, vẽ sơ đồ đơn giản", "o": 1}, {"id": "ps-2", "s": "ps", "st": "Làm quen 3", "t": "Tri giác: Tìm 2 ảo ảnh thị giác, đoán vì sao mình bị đánh lừa", "o": 2}, {"id": "ps-3", "s": "ps", "st": "Làm quen 4", "t": "Trí nhớ: Thử nhớ 10 từ, ghi lại mẹo nào giúp nhớ lâu", "o": 3}, {"id": "ps-4", "s": "ps", "st": "Làm quen 5", "t": "Học tập và thói quen: Quan sát 1 thói quen: tín hiệu, hành động, phần thưởng", "o": 4}, {"id": "ps-5", "s": "ps", "st": "Làm quen 6", "t": "Cảm xúc: Gọi tên cảm xúc mỗi ngày trong 1 tuần", "o": 5}, {"id": "ps-6", "s": "ps", "st": "Làm quen 7", "t": "Nhân cách: Đọc về Big Five, ghi điều mình còn nghi ngờ", "o": 6}, {"id": "ps-7", "s": "ps", "st": "Làm quen 8", "t": "Chọn hướng tò mò: Chọn 1 chủ đề thích nhất, viết 5 câu về nó", "o": 7}];
+const SUB={en:{n:"Tiếng Anh",g:2.5},th:{n:"Tiếng Thái",g:2.5},ps:{n:"Tâm lý học",g:1}};
+const KINDS={ielts_l:["IELTS Listening",9],ielts_r:["IELTS Reading",9],ielts_w:["IELTS Writing",9],ielts_s:["IELTS Speaking",9],ielts:["IELTS Overall",9],th_v:["Thái: từ vựng /50",50],th_r:["Thái: đọc từ/phút",500],th_n:["Thái: nghe /10",10],ps:["Tâm lý /10",10]};
+const $=i=>document.getElementById(i), K=Object.keys(SUB);
+const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)};
+const dm=s=>s.slice(8,10)+"/"+s.slice(5,7);
+let db=null,S={logs:[],done:[],lessons:[],scores:[],goals:[]},got=new Set(),sub="th",min=30,cards={};
+const say=t=>$("msg").textContent=t;
+const ready=()=>db&&got.size===5;
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+async function write(f,ok){if(!ready())return false;try{await f();if(ok)say(ok);return true}catch(e){say("Chưa lưu được, thử lại nhé.");return false}}
+
+K.forEach(k=>{$("subs").append(el("button",{type:"button",textContent:SUB[k].n,onclick:()=>{sub=k;press()},value:k}))});
+[15,25,30,45,60,90].forEach(m=>$("mins").append(el("button",{type:"button",textContent:m+" phút",value:m,onclick:()=>{min=m;$("custom").value="";press()}})));
+function press(){for(const b of $("subs").children)b.setAttribute("aria-pressed",b.value===sub);for(const b of $("mins").children)b.setAttribute("aria-pressed",!$("custom").value&&+b.value===min)}
+$("custom").oninput=press;
+Object.entries(KINDS).forEach(([k,v])=>$("kind").append(el("option",{value:k,textContent:v[0]})));
+
+K.forEach(k=>{
+ const c={wk:el("div",{className:"mute"}),wb:el("i"),rd:el("div",{className:"mute"}),rb:el("i"),next:el("div",{className:"next"}),list:el("ul"),last:el("div",{className:"mute"})};
+ c.goal=el("input",{type:"number",className:"goal",min:0,max:60,step:0.5,value:SUB[k].g,id:"goal-"+k});
+ c.goal.onchange=()=>{const v=+c.goal.value;if(v>=0&&v<=60)write(()=>db.doc("goals/"+k).set({h:v}),"Đã đổi mục tiêu.")};
+ const add=el("input",{id:"add-"+k,placeholder:"Thêm bài / việc mới",maxLength:200});add.setAttribute("aria-label","Thêm bài cho "+SUB[k].n);
+ const btn=el("button",{type:"button",textContent:"Thêm",className:"w",onclick:async()=>{const t=add.value.trim();if(t&&await write(()=>db.doc("lessons/"+id()).set({s:k,t,st:"Thêm",o:Date.now()}),"Đã thêm bài."))add.value=""}});
+ $("cards").append(el("article",{className:"card sub "+k},el("h3",{textContent:SUB[k].n}),
+  el("label",{className:"mute"},"Mục tiêu giờ/tuần ",c.goal),c.wk,el("div",{className:"bar"},c.wb),c.rd,el("div",{className:"bar"},c.rb),c.next,c.last,
+  el("details",{},el("summary",{textContent:"Xem cả lộ trình"}),c.list,el("div",{className:"row"},add,btn))));
+ cards[k]=c});
+
+function render(){
+ const today=ago(0),monday=ago((new Date().getDay()+6)%7),logs=S.logs;
+ const hrs=a=>a.reduce((t,l)=>t+l.m,0)/60;
+ const days=new Set(logs.map(l=>l.d));let i=days.has(today)?0:1,st=0;while(days.has(ago(i))){st++;i++}
+ $("streak").textContent=st;$("week").textContent=hrs(logs.filter(l=>l.d>=monday&&l.d<=today)).toFixed(1);$("total").textContent=hrs(logs).toFixed(1);
+ const done=new Set(S.done.map(d=>d.id));
+ const all=BASE.concat(S.lessons);
+ K.forEach(k=>{
+  const c=cards[k],g=S.goals.find(x=>x.id===k)?.h??SUB[k].g;if(document.activeElement!==c.goal)c.goal.value=g;
+  const mine=logs.filter(l=>l.s===k),w=hrs(mine.filter(l=>l.d>=monday&&l.d<=today));
+  c.wk.textContent=`Tuần này: ${w.toFixed(1)} / ${g} giờ`;c.wb.style.width=(g?Math.min(100,w/g*100):0)+"%";
+  const ls=all.filter(x=>x.s===k).sort((a,b)=>a.o-b.o),nd=ls.filter(x=>done.has(x.id)).length;
+  c.rd.textContent=`Lộ trình: ${nd}/${ls.length} bài`;c.rb.style.width=(ls.length?nd/ls.length*100:0)+"%";
+  const nx=ls.find(x=>!done.has(x.id));
+  c.next.replaceChildren(...(nx?[el("div",{className:"mute",textContent:nx.st}),el("div",{textContent:nx.t}),el("button",{type:"button",textContent:"Xong ✓",disabled:!ready(),onclick:()=>mark(nx.id,true)})]:[el("div",{textContent:"Xong hết rồi. Thêm bài mới ở dưới."})]));
+  c.list.replaceChildren(...ls.map(x=>el("li",{className:done.has(x.id)?"done":""},el("label",{},el("input",{type:"checkbox",checked:done.has(x.id),disabled:!ready(),onchange:e=>mark(x.id,e.target.checked)}),el("span",{textContent:x.st+" · "+x.t})))));
+  const last=mine.map(l=>l.d).sort().pop();c.last.textContent=last?"Học gần nhất: "+dm(last):"Chưa có buổi nào"});
+ const dow=(new Date().getDay()+6)%7,wks=[...Array(8)].map((_,j)=>{const a=ago(dow+7*(7-j)),b=ago(dow+7*(7-j)-6);return{a,v:K.map(k=>hrs(logs.filter(l=>l.s===k&&l.d>=a&&l.d<=b)))}});
+ const mx=Math.max(1,...wks.map(w=>w.v[0]+w.v[1]+w.v[2]));
+ $("chart").replaceChildren(...wks.map(w=>{const s=el("div",{className:"stack"});w.v.forEach((v,j)=>{const b=el("i",{className:K[j],title:SUB[K[j]].n+": "+v.toFixed(1)+" giờ"});b.style.height=v/mx*120+"px";s.append(b)});const t=w.v[0]+w.v[1]+w.v[2];return el("div",{className:"col"},el("div",{textContent:t?t.toFixed(1):""}),s,el("div",{textContent:dm(w.a)}))}));
+ const byT=(a,b)=>(a.d+a.at).localeCompare(b.d+b.at);
+ $("scores").replaceChildren(...Object.entries(KINDS).map(([k,v])=>{const r=S.scores.filter(x=>x.k===k).sort(byT);if(!r.length)return null;const L=r[r.length-1],df=+(L.v-r[0].v).toFixed(1);
+  return el("tr",{},el("td",{textContent:v[0]}),el("td",{textContent:L.v+" ("+dm(L.d)+")"}),el("td",{textContent:r.length>1?(df>0?"+":"")+df:"–"}),el("td",{},del("scores/"+L.id)))}).filter(Boolean));
+ const rec=[...logs].sort(byT).reverse().slice(0,8);
+ $("logs").replaceChildren(...(rec.length?rec.map(l=>el("tr",{},el("td",{textContent:dm(l.d)}),el("td",{textContent:SUB[l.s]?.n||""}),el("td",{textContent:l.m+" phút"+(l.w?" · "+l.w+" từ":"")+(l.note?" · "+l.note:"")}),el("td",{},del("logs/"+l.id)))):[el("tr",{},el("td",{className:"mute",textContent:"Chưa có. Ghi buổi đầu tiên ở trên nhé."}))]));
+ document.querySelectorAll(".w").forEach(b=>b.disabled=!ready());
+}
+function del(path){let armed=false;const b=el("button",{type:"button",textContent:"Xoá",disabled:!ready(),onclick:()=>{if(!armed){armed=true;b.textContent="Bấm lần nữa để xoá";return}write(()=>db.doc(path).delete(),"Đã xoá.")}});return b}
+const mark=(i,on)=>write(()=>on?db.doc("done/"+i).set({d:ago(0)}):db.doc("done/"+i).delete(),on?"Giỏi lắm, xong thêm một bài!":"Đã bỏ đánh dấu.");
+$("save").onclick=async()=>{const m=Math.round(+($("custom").value||min)),w=Math.round(+$("words").value||0);
+ if(!(m>=1&&m<=600)||w<0||w>500)return say("Số phút 1-600, từ mới 0-500 nhé.");
+ $("save").disabled=true;
+ if(await write(()=>db.doc("logs/"+id()).set({d:ago(0),at:new Date().toISOString(),s:sub,m,w,note:$("note").value.trim()}),`Đã ghi ${m} phút ${SUB[sub].n}.`)){["custom","words","note"].forEach(i=>$(i).value="");press()}
+ $("save").disabled=!ready()};
+$("addScore").onclick=async()=>{const k=$("kind").value,v=+$("score").value;if($("score").value===""||v<0||v>KINDS[k][1])return say("Điểm từ 0 đến "+KINDS[k][1]+".");
+ if(await write(()=>db.doc("scores/"+id()).set({k,v,d:ago(0),at:new Date().toISOString()}),"Đã lưu điểm."))$("score").value=""};
+const t=new Date();$("today").textContent="Hôm nay "+dm(ago(0))+"/"+t.getFullYear()+" · chọn môn, chọn số phút, bấm Ghi lại";
+const keep=["custom","words","note","score","kind","add-en","add-th","add-ps"];
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({sub,min,f:keep.map(i=>$(i).value)}));
+function start(d){if(d?.f){sub=d.sub;min=d.min;keep.forEach((i,j)=>$(i).value=d.f[j]??"")}press();render()}
+hot?.ready?hot.ready(start):start(hot?.data);
+(async()=>{db=window.claude?await window.claude.use("db"):null;
+ if(!db)return say("Trang này chưa lưu được dữ liệu ở đây. Hãy mở bằng tài khoản Claude của bạn.");
+ const timer=setTimeout(()=>{if(!ready())say("Tải dữ liệu lâu quá. Hãy mở lại trang.")},10000);
+ ["logs","done","lessons","scores","goals"].forEach(n=>db.collection(n).onSnapshot(q=>{S[n]=q.docs.map(x=>({...x.data(),id:x.id}));got.add(n);if(ready()){clearTimeout(timer);if($("msg").textContent.startsWith("Đang tải"))say("")}render()},()=>say("Không đọc được dữ liệu. Hãy mở lại trang.")))})();
+</script></body></html>
